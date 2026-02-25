@@ -1,45 +1,64 @@
-const BASE_URL = "http://localhost:4200";
+const BASE_URL = "http://localhost:4000/api";
 
-/* ================================
-   Fetch All Exams
-================================ */
+const getAuthHeaders = () => {
+  const token = localStorage.getItem("token");
+
+  return {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`,
+  };
+};
+
 export const fetchExams = async () => {
-  const response = await fetch(`${BASE_URL}/exams`);
+  const response = await fetch(`${BASE_URL}/exams`, {
+    headers: getAuthHeaders(),
+  });
+
   if (!response.ok) {
     throw new Error("Failed to fetch exams");
   }
+
   return await response.json();
-};
-
-/* ================================
-   Fetch All Questions
-================================ */
-export const fetchQuestions = async () => {
-  const response = await fetch(`${BASE_URL}/questions`);
-  if (!response.ok) {
-    throw new Error("Failed to fetch questions");
-  }
-  return await response.json();
-};
-
-/* ================================
-   Get Questions By Category
-================================ */
-export const fetchExamByCategory = async (category) => {
-  const res = await fetch(
-    `${BASE_URL}/exams?category=${encodeURIComponent(
-      category
-    )}&status=published`
-  );
-
-  const data = await res.json();
-  return data[0];
 };
 
 export const fetchQuestionsByExamId = async (examId) => {
-  const res = await fetch(
-    `${BASE_URL}/questions?examId=${examId}`
-  );
+  const response = await fetch(`${BASE_URL}/tests`);
 
-  return await res.json();
+  if (!response.ok) {
+    throw new Error("Failed to fetch tests");
+  }
+
+  const tests = await response.json();
+
+  const test = tests.find(t => t.examId === examId);
+
+  if (!test) {
+    throw new Error("Test not found for this exam");
+  }
+
+  const testResponse = await fetch(`${BASE_URL}/tests/${test.id}`);
+
+  if (!testResponse.ok) {
+    throw new Error("Failed to fetch test");
+  }
+
+  const fullTest = await testResponse.json();
+
+  return fullTest.questions || [];
+};
+
+export const fetchExamByName = async (examName) => {
+  const response = await fetch(`${BASE_URL}/exams`, {
+    headers: getAuthHeaders(),
+  });
+
+  if (!response.ok) {
+    throw new Error("Failed to fetch exams");
+  }
+
+  const exams = await response.json();
+
+  return exams.find(
+    (exam) => exam.name.trim() === examName.trim()
+  );
 };

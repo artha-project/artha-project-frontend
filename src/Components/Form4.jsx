@@ -11,12 +11,8 @@ function Form4() {
   const location = useLocation();
   const prefilledData = location.state?.formData || {};
   const navigate = useNavigate();
-
-  // Debug: Log the data coming from chat
   console.log("=== Form4 Debug ===");
   console.log("Full prefilledData from chat:", prefilledData);
-
-  // Get logged-in user from localStorage
   const loggedUser = JSON.parse(localStorage.getItem("loggedUser") || "{}");
   const [showProfileMenu, setShowProfileMenu] = useState(false);
 
@@ -26,8 +22,8 @@ function Form4() {
   };
 
   const [formData, setFormData] = useState({
-    fullName: loggedUser.fullName || prefilledData.fullName || "",
-    mobile: loggedUser.mobile || prefilledData.mobile || "",
+    fullName: loggedUser.name || prefilledData.fullName || "",
+    mobile: loggedUser.phone || prefilledData.mobile || "",
     degree: prefilledData.degree || "",
     stream: prefilledData.stream || "",
     interest: prefilledData.interest || "",
@@ -36,16 +32,12 @@ function Form4() {
   });
 
   const [loading, setLoading] = useState(false);
-
-
-  // 🎓 Degree → Stream Mapping
   const streamOptions = {
     "B.Tech": ["CSE", "ECE", "EEE", "Mechanical", "Civil"],
     "Degree": ["BSc", "BCom", "BA", "BBA"],
     "Diploma": ["Polytechnic CSE", "Polytechnic ECE", "Mechanical"],
   };
 
-  // 🎯 Stream → Interest Mapping
   const interestOptions = {
     CSE: ["IT Jobs", "Software Development", "Cyber Security"],
     ECE: ["Core Jobs", "IT Jobs", "Govt Jobs"],
@@ -60,8 +52,6 @@ function Form4() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
-    // Handle mobile number validation
     if (name === "mobile") {
       const numericValue = value.replace(/\D/g, "");
       if (numericValue.length <= 10) {
@@ -70,7 +60,6 @@ function Form4() {
       return;
     }
 
-    // Handle name formatting
     if (name === "fullName") {
       const formattedValue = value
         .toLowerCase()
@@ -81,8 +70,6 @@ function Form4() {
       setFormData({ ...formData, fullName: formattedValue });
       return;
     }
-
-    // Reset dependent dropdowns
     if (name === "degree") {
       setFormData({
         ...formData,
@@ -154,29 +141,19 @@ function Form4() {
 
   return (
     <div className="relative min-h-screen overflow-hidden">
-
-      {/* 🔥 Background Image */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${ExamHall})` }}
       ></div>
-
-      {/* 🔥 Blue Overlay */}
       <div className="absolute inset-0 bg-brandColorOne/80 backdrop-blur-[2px]"></div>
-
-      {/* 🔥 Header */}
       <div className="relative z-30 flex items-center justify-between px-6 py-4 border-b border-white/20 bg-white/10 backdrop-blur-md">
         <div onClick={() => navigate("/chatsystem")}>
           <BackButton />
         </div>
         <ProfileMenu variant="light" />
       </div>
-
-      {/* 🔥 Main Content */}
       <div className="relative z-20 flex justify-center px-4 py-12">
         <div className="w-full max-w-xl bg-white/95 backdrop-blur-md rounded-2xl shadow-xl shadow-black/50 mt-10 mb-20 border border-white/30 p-8">
-
-          {/* Title */}
           <div className="flex items-center gap-4 mb-8">
             <div className="w-12 h-12 bg-brandColorOne/10 rounded-full flex items-center justify-center">
               <Phone className="text-brandColorOne" />
@@ -221,8 +198,6 @@ function Form4() {
                 Mobile from registration
               </p>
             </div>
-
-            {/* Degree */}
             <select
               name="degree"
               value={formData.degree}
@@ -235,8 +210,6 @@ function Form4() {
               <option value="Degree">Degree</option>
               <option value="Diploma">Diploma</option>
             </select>
-
-            {/* Stream */}
             {formData.degree && (
               <select
                 name="stream"
@@ -253,8 +226,6 @@ function Form4() {
                 ))}
               </select>
             )}
-
-            {/* Interest */}
             {formData.stream && (
               <select
                 name="interest"
@@ -271,8 +242,6 @@ function Form4() {
                 ))}
               </select>
             )}
-
-            {/* Time */}
             <select
               name="time"
               value={formData.time}
@@ -291,8 +260,6 @@ function Form4() {
                 Evening (4PM - 8PM)
               </option>
             </select>
-
-            {/* Purpose */}
             <textarea
               name="purpose"
               value={formData.purpose}

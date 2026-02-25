@@ -1,10 +1,5 @@
-// userApi.js
-
 const apiUrl = "http://localhost:4200/users";
 
-/* ===============================
-   Fetch All Users
-================================ */
 export const fetchUsers = async () => {
   try {
     const response = await fetch(apiUrl);
@@ -20,26 +15,26 @@ export const fetchUsers = async () => {
   }
 };
 
-/* ===============================
-   Create User (Mobile from Form)
-================================ */
 export const createUser = async (userData) => {
   try {
     const newUser = {
       id: Date.now().toString(),
 
       fullName: userData.fullName,
-       userName: userData.userName,
-       email: userData.email,
+      userName: userData.userName,
+      email: userData.email,
       mobile: userData.mobile,
-      password: userData.password,
+      password: userData.password, 
 
-      classGrade: userData.classGrade || "",
-      exam: userData.exam || "",
-      attempts: 0,
-      averageScore: 0,
+      classGrade: userData.currentGrade,     
+      exam: userData.targetExam,              
+      language: userData.preferredLanguage,  
+      state: userData.state,
 
-      status: "active",
+      examsAttempted: 0,
+      avgScore: 0,
+
+      status: "inactive", 
       createdDate: new Date().toLocaleDateString("en-GB"),
     };
 
@@ -62,7 +57,7 @@ export const createUser = async (userData) => {
   }
 };
 
-// login 
+
 export const loginUser = async (identifier, password) => {
   try {
     const trimmedIdentifier = identifier.trim().toLowerCase();
@@ -89,7 +84,7 @@ export const loginUser = async (identifier, password) => {
 
     if (!foundUser) return null;
 
-    // ✅ Update status to ACTIVE in db.json
+ 
     await fetch(`${apiUrl}/${foundUser.id}`, {
       method: "PATCH",
       headers: {
@@ -100,7 +95,6 @@ export const loginUser = async (identifier, password) => {
       }),
     });
 
-    // ✅ Fetch updated user
     const updatedResponse = await fetch(`${apiUrl}/${foundUser.id}`);
     const updatedUser = await updatedResponse.json();
 
@@ -113,7 +107,6 @@ export const loginUser = async (identifier, password) => {
 };
 
 
-//logout
 export const logoutUser = async (userId) => {
   try {
     await fetch(`${apiUrl}/${userId}`, {
@@ -133,9 +126,6 @@ export const logoutUser = async (userId) => {
 };
 
 
-/* ===============================
-   Toggle User Status
-================================ */
 export const toggleUserStatus = async (userId, currentStatus) => {
   try {
     const updatedStatus =
@@ -164,9 +154,7 @@ export const toggleUserStatus = async (userId, currentStatus) => {
   }
 };
 
-/* ===============================
-   Search Users
-================================ */
+
 export const searchUsers = async (query) => {
   try {
     const response = await fetch(
@@ -184,9 +172,7 @@ export const searchUsers = async (query) => {
   }
 };
 
-/* ===============================
-   Filter Users By Status
-================================ */
+
 export const filterUsersByStatus = async (status) => {
   try {
     const response = await fetch(
@@ -225,9 +211,6 @@ export const updateUserStats = async (userId, updatedData) => {
 };
 
 
-/* ===============================
-   Get User By ID
-================================ */
 export const getUserById = async (userId) => {
   try {
     const response = await fetch(`${apiUrl}/${userId}`);

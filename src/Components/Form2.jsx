@@ -19,8 +19,8 @@ function Form2() {
   };
 
   const [formData, setFormData] = useState({
-    fullName: loggedUser.fullName || prefilledData.fullName || "",
-    mobile: loggedUser.mobile || prefilledData.mobile || "",
+    fullName: loggedUser.name || prefilledData.fullName || "",
+    mobile: loggedUser.phone || prefilledData.mobile || "",
     classGrade: prefilledData.classGrade || "",
     exam: prefilledData.exam || "",
     language: prefilledData.language || "English",
@@ -93,25 +93,51 @@ function Form2() {
     }
   };
 
+  const examOptionsByClass = {
+    "10th": [
+      "Polytechnic (Diploma Engineering)",
+      "ITI (Industrial Training Institute)",
+      "State Board Intermediate (MPC / BiPC / Commerce / Arts)",
+      "NDA (after completing 12th)"
+    ],
+    "Intermediate": [
+      "JEE Mains",
+      "JEE Advanced",
+      "NEET",
+      "EAMCET",
+      "CUET",
+      "NDA",
+      "CLAT"
+    ],
+    "Graduation": [
+      "UPSC (Civil Services)",
+      "SSC CGL",
+      "Bank Exams (IBPS, SBI PO/Clerk)",
+      "GATE",
+      "CAT (MBA)",
+      "GRE (Abroad Studies)",
+      "State PSC"
+    ],
+    "Post Graduation": [
+      "UPSC",
+      "NET / JRF",
+      "PhD Entrance Exams",
+      "Senior Government Jobs",
+      "Research Positions"
+    ]
+  };
+
   return (
     <div className="relative min-h-screen overflow-hidden">
-
-      {/* 🔥 Background Image */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${ExamHall})` }}
       ></div>
-
-      {/* 🔥 Blue Overlay */}
       <div className="absolute inset-0 bg-brandColorOne/80 backdrop-blur-[2px]"></div>
-
-      {/* 🔥 Top Header (Back + Profile) */}
       <div className="relative z-30 flex items-center justify-between px-6 py-4 border-b border-white/20 bg-white/10 backdrop-blur-md">
         <BackButton />
         <ProfileMenu variant="light" />
       </div>
-
-      {/* 🔥 FORM CARD */}
       <div className="relative z-20 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-lg bg-white/95 backdrop-blur-md mt-10 mb-20 rounded-2xl shadow-xl shadow-black/50 border border-white/30 p-8">
 
@@ -184,15 +210,14 @@ function Form2() {
                 name="exam"
                 value={formData.exam}
                 onChange={handleChange}
-                required
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:border-1 focus:border-brandColorThree outline-none transition"
+                className="w-full bg-white text-gray-800 px-4 py-3 rounded-lg border border-gray-300"
               >
                 <option value="">Select exam</option>
-                <option value="JEE Mains">JEE Mains</option>
-                <option value="NEET">NEET</option>
-                <option value="EAMCET">EAMCET</option>
-                <option value="Government Exams">Government Exams</option>
-                <option value="Private Exams">Private Exams</option>
+                {(examOptionsByClass[formData.classGrade] || []).map((exam, index) => (
+                  <option key={index} value={exam}>
+                    {exam}
+                  </option>
+                ))}
               </select>
             </div>
 

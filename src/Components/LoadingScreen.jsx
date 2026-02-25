@@ -11,7 +11,7 @@ const LoadingScreen = () => {
         const timer = setTimeout(() => {
             if (redirectPath) {
                 navigate(redirectPath, {
-                    state: { formData }   // ✅ FIXED
+                    state: { formData }   
                 });
             }
         }, 1000);
@@ -27,7 +27,7 @@ const LoadingScreen = () => {
                     Loading...
                 </h2>
                 <p className="text-sm opacity-80 mt-2">
-                    Please wait while we prepare your form
+                    Please wait while we prepare
                 </p>
             </div>
         </div>

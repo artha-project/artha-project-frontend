@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useNavigate, Link } from "react-router-dom";
-import { loginUser } from "../apis/userApi";
+import { loginUser } from "../apis/authApi";
 import LoadingScreen from "./LoadingScreen";
 import loginImage from "../assets/LoginImage.png";
 import ExamHall from "../assets/ExamHall.jpg";
@@ -14,45 +14,31 @@ export default function Login() {
     const [errorMessage, setErrorMessage] = useState("");
 
     const [formData, setFormData] = useState({
-        emailOrUsername: "",
+        email: "",
         password: "",
     });
-
     const handleLogin = async (e) => {
         e.preventDefault();
-        setIsLoading(true);
         setErrorMessage("");
+        setIsLoading(true);
 
         try {
-            const user = await loginUser(
-                formData.emailOrUsername,
-                formData.password
+            const res = await loginUser(formData);
+
+            console.log("LOGIN SUCCESS:", res);
+
+            localStorage.setItem("token", res.token);
+            localStorage.setItem("loggedUser", JSON.stringify(res.user));
+
+            navigate("/loading", {
+                state: { redirectPath: "/chatsystem" }
+            });
+
+        } catch (err) {
+            console.log("LOGIN ERROR:", err.response?.data);
+            setErrorMessage(
+                err.response?.data?.message || "Invalid credentials"
             );
-
-            if (!user) {
-                setErrorMessage("Invalid email/username or password");
-                setIsLoading(false);
-                return;
-            }
-
-            if (user.status === "blocked") {
-                setErrorMessage("Your account is blocked. Contact support.");
-                setIsLoading(false);
-                return;
-            }
-
-            localStorage.setItem("loggedUser", JSON.stringify(user));
-
-            setShowLoadingScreen(true);
-            setIsLoading(false);
-
-            setTimeout(() => {
-                navigate("/chatsystem");
-            }, 2000);
-
-        } catch (error) {
-            setErrorMessage("Login failed. Please try again.");
-            setIsLoading(false);
         }
     };
 
@@ -62,8 +48,6 @@ export default function Login() {
 
     return (
         <div className="relative min-h-screen flex items-center justify-center overflow-hidden">
-
-            {/* Background Image */}
             <div className="absolute inset-0 z-0">
                 <img
                     src={ExamHall}
@@ -71,14 +55,8 @@ export default function Login() {
                     className="w-full h-full object-cover brightness-55 contrast-75"
                 />
             </div>
-
-            {/* Blue Overlay */}
             <div className="absolute inset-0 bg-brandColorOne/70 z-0"></div>
-
-            {/* Main Content */}
             <div className="relative z-20 w-full max-w-6xl flex">
-
-                {/* LEFT SIDE - IMAGE */}
                 <div className="hidden md:flex md:w-1/3 ml-10 items-center justify-center">
                     <img
                         src={loginImage}
@@ -86,8 +64,6 @@ export default function Login() {
                         className="w-[450px] max-w-lg object-contain"
                     />
                 </div>
-
-                {/* RIGHT SIDE - FORM */}
                 <div className="w-full md:w-2/3 xl:ml-40 sm:ml-10 md:ml-10 flex items-center justify-center px-6">
                     <form
                         onSubmit={handleLogin}
@@ -102,7 +78,7 @@ export default function Login() {
                             placeholder="Email or Username"
                             className="w-full border p-3 rounded-lg focus:outline-none focus:border-brandColorThree"
                             onChange={(e) => {
-                                setFormData({ ...formData, emailOrUsername: e.target.value });
+                                setFormData({ ...formData, email: e.target.value });
                                 setErrorMessage("");
                             }}
                             required

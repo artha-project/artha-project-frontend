@@ -49,8 +49,6 @@ export default function Payment() {
         if (!validate()) return;
 
         setLoading(true);
-
-        // Fake payment processing
         setTimeout(() => {
             setLoading(false);
             navigate("/payment-success", {
@@ -62,14 +60,10 @@ export default function Payment() {
     return (
         <div className="min-h-screen bg-gradient-to-br from-indigo-50 to-orange-50 flex items-center justify-center px-6 py-10">
             <div className="bg-white w-full max-w-4xl p-8 rounded-2xl shadow-2xl grid md:grid-cols-2 gap-10">
-
-                {/* LEFT SIDE – PAYMENT METHODS */}
                 <div>
                     <h2 className="text-2xl font-bold text-brandColorThree mb-6">
                         Choose Payment Method
                     </h2>
-
-                    {/* Card Preview */}
                     <div className="bg-gradient-to-r from-indigo-600 to-indigo-800 text-white rounded-xl p-6 mb-6 shadow-lg">
                         <div className="flex justify-between items-center mb-6">
                             <span className="text-lg font-semibold">Credit / Debit Card</span>
@@ -89,8 +83,6 @@ export default function Payment() {
                             <span>{formData.expiry || "MM/YYYY"}</span>
                         </div>
                     </div>
-
-                    {/* UPI Options */}
                     <div className="space-y-3">
                         <div className="flex items-center justify-between border p-4 rounded-lg cursor-pointer hover:bg-indigo-50 transition">
                             <span className="font-semibold">📱 PhonePe</span>
@@ -108,16 +100,12 @@ export default function Payment() {
                         </div>
                     </div>
                 </div>
-
-                {/* RIGHT SIDE – CARD FORM */}
                 <div>
                     <h2 className="text-2xl font-bold text-center text-brandColorThree mb-6">
                         Payment Details
                     </h2>
 
                     <form onSubmit={handlePayment} className="space-y-4">
-
-                        {/* Card Holder Name */}
                         <div>
                             <input
                                 type="text"
@@ -130,8 +118,6 @@ export default function Payment() {
                                 <p className="text-red-500 text-sm mt-1">{errors.cardName}</p>
                             )}
                         </div>
-
-                        {/* Card Number */}
                         <div>
                             <input
                                 type="text"
@@ -145,8 +131,6 @@ export default function Payment() {
                                 <p className="text-red-500 text-sm mt-1">{errors.cardNumber}</p>
                             )}
                         </div>
-
-                        {/* Expiry + CVV */}
                         <div className="flex gap-4">
                             <div className="w-1/2">
                                 <input
@@ -174,8 +158,6 @@ export default function Payment() {
                                 )}
                             </div>
                         </div>
-
-                        {/* Pay Button */}
                         <button
                             type="submit"
                             disabled={loading}

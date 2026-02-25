@@ -4,8 +4,6 @@ const Services = () => {
   return (
     <section className="py-16 bg-gray-50">
       <div className="max-w-6xl mx-auto px-6">
-
-        {/* Heading */}
         <div className="text-center mb-12">
           <h2 className="text-4xl font-bold text-[#8806CE] justify-center items-center">
             Our Career Services
@@ -14,11 +12,7 @@ const Services = () => {
             Helping students discover, prepare, and succeed in their careers.
           </p>
         </div>
-
-        {/* Services Cards */}
         <div className="grid md:grid-cols-3 gap-8 justify-center items-center">
-
-          {/* Service 1 */}
           <div className="bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition duration-300">
             <h3 className="text-xl font-semibold mb-3">
               Career Readiness Assessment
@@ -32,8 +26,6 @@ const Services = () => {
               Read More →
             </button>
           </div>
-
-          {/* Service 2 */}
           <div className="bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition duration-300">
             <h3 className="text-xl font-semibold mb-3">
               Skill Gap Analysis
@@ -47,8 +39,6 @@ const Services = () => {
               Read More →
             </button>
           </div>
-
-          {/* Service 3 */}
           <div className="bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition duration-300">
             <h3 className="text-xl font-semibold mb-3">
               Career Roadmap Guidance

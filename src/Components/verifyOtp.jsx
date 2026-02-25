@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import ExamHall from "../assets/ExamHall.jpg";
 
@@ -11,6 +11,48 @@ export default function VerifyOtp() {
     const [errorMessage, setErrorMessage] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
 
+    const [timer, setTimer] = useState(60);
+    const [isExpired, setIsExpired] = useState(false);
+    const [generatedOtp, setGeneratedOtp] = useState("123456"); 
+
+    const intervalRef = useRef(null);
+
+const normalizedUser = {
+  id: res.user.id,
+  fullName: res.user.name,
+  mobile: res.user.phone,
+  email: res.user.email,
+  currentStatus: res.user.currentStatus
+};
+
+localStorage.setItem("loggedUser", JSON.stringify(normalizedUser));
+
+navigate("/chatsystem", {
+  state: { formData: normalizedUser }
+});
+
+    useEffect(() => {
+        startTimer();
+        return () => clearInterval(intervalRef.current);
+    }, []);
+
+    const startTimer = () => {
+        clearInterval(intervalRef.current);
+        setTimer(60);
+        setIsExpired(false);
+
+        intervalRef.current = setInterval(() => {
+            setTimer((prev) => {
+                if (prev <= 1) {
+                    clearInterval(intervalRef.current);
+                    setIsExpired(true);
+                    return 0;
+                }
+                return prev - 1;
+            });
+        }, 1000);
+    };
+
     const handleVerify = (e) => {
         e.preventDefault();
         setErrorMessage("");
@@ -21,6 +63,16 @@ export default function VerifyOtp() {
             return;
         }
 
+        if (isExpired) {
+            setErrorMessage("OTP expired. Please resend OTP.");
+            return;
+        }
+
+        if (otp !== generatedOtp) {
+            setErrorMessage("Wrong OTP. Please try again.");
+            return;
+        }
+
         setSuccessMessage("Phone verified successfully! Redirecting...");
 
         setTimeout(() => {
@@ -28,10 +80,19 @@ export default function VerifyOtp() {
         }, 1500);
     };
 
+    const handleResend = () => {
+        const newOtp = Math.floor(100000 + Math.random() * 900000).toString();
+        setGeneratedOtp(newOtp);
+        console.log("New OTP:", newOtp); 
+        setOtp("");
+        setErrorMessage("");
+        setSuccessMessage("");
+
+        startTimer();
+    };
+
     return (
         <div className="relative min-h-screen flex items-center justify-center px-6 overflow-hidden">
-
-            {/* Background Image */}
             <div className="absolute inset-0 z-0">
                 <img
                     src={ExamHall}
@@ -40,10 +101,7 @@ export default function VerifyOtp() {
                 />
             </div>
 
-            {/* Blue Gradient Overlay */}
             <div className="absolute inset-0 bg-gradient-to-br from-blue-900/70 via-blue-800/50 to-blue-900/70 z-10"></div>
-
-            {/* Glass Card */}
             <form
                 onSubmit={handleVerify}
                 className="relative z-20 bg-white/95 backdrop-blur-md border border-white/30 p-8 rounded-xl shadow-2xl w-full max-w-md space-y-5"
@@ -68,6 +126,13 @@ export default function VerifyOtp() {
                     }}
                     required
                 />
+                <p className="text-center text-sm text-gray-600">
+                    {isExpired ? (
+                        <span className="text-red-500">OTP Expired</span>
+                    ) : (
+                        <>OTP valid for <span className="font-semibold">{timer}s</span></>
+                    )}
+                </p>
 
                 {errorMessage && (
                     <p className="text-red-500 text-sm text-center">
@@ -90,7 +155,12 @@ export default function VerifyOtp() {
 
                 <p className="text-center text-sm text-gray-600">
                     Didn’t receive OTP?{" "}
-                    <span className="text-brandColorThree cursor-pointer hover:underline">
+                    <span
+                        onClick={isExpired ? handleResend : undefined}
+                        className={`text-brandColorThree cursor-pointer hover:underline ${
+                            !isExpired ? "opacity-50 pointer-events-none" : ""
+                        }`}
+                    >
                         Resend
                     </span>
                 </p>

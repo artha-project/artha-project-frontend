@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import Hero from "./Hero";
 import PainPoints from "./PainPoints";
 import HowItWorks from "./HowItWorks";
@@ -19,21 +19,37 @@ function Navbar() {
         <header className="fixed top-0 left-0 w-full z-50 bg-white shadow-md">
 
           <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-
-            {/* Logo */}
-            <h1 className="text-2xl font-bold text-[#8806CE]">
+            <Link
+              to="/"
+              className="text-2xl font-extrabold text-purple-700"
+            >
               Artha
-            </h1>
+            </Link>
+            <nav className="hidden md:flex items-center space-x-10 font-medium text-gray-700">
+              <Link to="/" className="hover:text-orange-500 transition duration-300">
+                Home
+              </Link>
 
-            {/* Desktop Menu */}
-            <nav className="hidden md:flex items-center space-x-8 font-medium">
-              <a href="#exams" className="hover:text-orange-500">Exams</a>
-              <a href="#how" className="hover:text-orange-500">How It Works</a>
-              <a href="#pricing" className="hover:text-orange-500">Pricing</a>
-              <a href="#contact" className="hover:text-orange-500">Contact</a>
+              <Link to="/exams-coverage" className="hover:text-orange-500 transition duration-300">
+                Exams
+              </Link>
+
+              <a href="#how" className="hover:text-orange-500 transition duration-300">
+                How It Works
+              </a>
+
+              <a href="#pricing" className="hover:text-orange-500 transition duration-300">
+                Pricing
+              </a>
+
+              <Link to="/contact" className="hover:text-orange-500 transition duration-300">
+                Contact
+              </Link>
+
+              <Link to="/about" className="hover:text-orange-500 transition duration-300">
+                About
+              </Link>
             </nav>
-
-            {/* Desktop Buttons */}
             <div className="hidden md:flex items-center space-x-4">
 
               <button
@@ -51,9 +67,6 @@ function Navbar() {
               </button>
 
             </div>
-
-
-            {/* Mobile Hamburger */}
             <button
               className="md:hidden text-[#8806CE] cursor-pointer"
               onClick={() => setIsOpen(true)}
@@ -63,22 +76,16 @@ function Navbar() {
 
           </div>
         </header>
-
-        {/* Overlay */}
         {isOpen && (
           <div
             className="fixed inset-0 bg-black/40 z-40"
             onClick={() => setIsOpen(false)}
           ></div>
         )}
-
-        {/* Sidebar */}
         <div
           className={`fixed top-0 right-0 h-full w-72 bg-white shadow-lg z-50 transform transition-transform duration-300 ${isOpen ? "translate-x-0" : "translate-x-full"
             }`}
         >
-
-          {/* Sidebar Header */}
           <div className="flex justify-between items-center px-6 py-4 border-b">
             <h2 className="text-xl font-bold text-[#8806CE]">Menu</h2>
             <button
@@ -87,21 +94,27 @@ function Navbar() {
               <X size={24} />
             </button>
           </div>
-
-          {/* Sidebar Links */}
           <nav className="flex flex-col p-6 space-y-6 font-medium text-gray-700">
-            <a
-              href="#exams"
+            <Link
+              to="/"
               onClick={() => setIsOpen(false)}
-              className="hover:text-orange-500"
+              className="hover:text-orange-500 transition duration-300"
+            >
+              Home
+            </Link>
+
+            <Link
+              to="/exams-coverage"
+              onClick={() => setIsOpen(false)}
+              className="hover:text-orange-500 transition duration-300"
             >
               Exams
-            </a>
+            </Link>
 
             <a
               href="#how"
               onClick={() => setIsOpen(false)}
-              className="hover:text-orange-500"
+              className="hover:text-orange-500 transition duration-300"
             >
               How It Works
             </a>
@@ -109,22 +122,27 @@ function Navbar() {
             <a
               href="#pricing"
               onClick={() => setIsOpen(false)}
-              className="hover:text-orange-500"
+              className="hover:text-orange-500 transition duration-300"
             >
               Pricing
             </a>
 
-            <a
-              href="#contact"
+            <Link
+              to="/contact"
               onClick={() => setIsOpen(false)}
-              className="hover:text-orange-500"
+              className="hover:text-orange-500 transition duration-300"
             >
               Contact
-            </a>
+            </Link>
+
+            <Link
+              to="/about"
+              onClick={() => setIsOpen(false)}
+              className="hover:text-orange-500 transition duration-300"
+            >
+              About
+            </Link>
           </nav>
-
-
-          {/* Sidebar Buttons */}
           <div className="flex flex-col px-6 space-y-4">
             <button
               onClick={() => {
@@ -135,8 +153,6 @@ function Navbar() {
             >
               Login
             </button>
-
-
             <button
               onClick={() => {
                 setIsOpen(false);
@@ -146,17 +162,8 @@ function Navbar() {
             >
               Start Test
             </button>
-
           </div>
-
         </div>
-        <Hero />
-        <PainPoints />
-        <HowItWorks />
-        <ExamCoverage />
-        <Pricing />
-        <MentalHealth />
-        <Footer />
       </div>
     </>
   );

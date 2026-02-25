@@ -23,14 +23,8 @@ function Hero() {
 
   return (
     <section className="relative h-screen flex items-center justify-center text-white overflow-hidden bg-[url('/education-bg.jpg.jpg')] bg-cover bg-center">
-
-      {/* Dark Overlay */}
       <div className="absolute inset-0 bg-black/50"></div>
-
-      {/* Gradient Overlay */}
       <div className="absolute inset-0 bg-gradient-to-r from-indigo-600/70 to-purple-600"></div>
-
-      {/* Content */}
       <div className="relative z-10 max-w-4xl text-center px-6">
 
         <h1 className="text-4xl md:text-6xl font-extrabold mb-6 transition-all duration-700">
@@ -42,12 +36,37 @@ function Hero() {
           designed Career Readiness Test.
         </p>
 
-        <button
-          className="bg-orange-500 cursor-pointer hover:bg-orange-400 px-8 py-4 rounded-xl text-lg font-semibold shadow-xl"
-          onClick={() => navigate("/register")}
-        >
-          Start Free Test Now
-        </button>
+        <div className="flex flex-col md:flex-row gap-4 justify-center">
+
+          <button
+            onClick={() => navigate("/login")}
+            className="bg-orange-500 hover:bg-orange-400 px-6 py-3 rounded-xl font-semibold shadow-lg cursor-pointer"
+          >
+            🎓 Career Readiness Test
+          </button>
+
+          <button
+            onClick={() => navigate("/login")}
+            className="bg-blue-500 hover:bg-blue-400 px-6 py-3 rounded-xl font-semibold shadow-lg cursor-pointer"
+          >
+            📝 Mock Test Practice
+          </button>
+
+          <button
+            onClick={() => navigate("/login")}
+            className="bg-green-500 hover:bg-green-400 px-6 py-3 rounded-xl font-semibold shadow-lg cursor-pointer"
+          >
+            📞 Career Guidance Call
+          </button>
+
+          <button
+            onClick={() => navigate("/login")}
+            className="bg-purple-500 hover:bg-purple-400 px-6 py-3 rounded-xl font-semibold shadow-lg cursor-pointer"
+          >
+            💬 Wellness Support
+          </button>
+
+        </div>
 
       </div>
 

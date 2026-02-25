@@ -3,6 +3,7 @@ import { Send, ArrowLeft, User } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import LoadingScreen from "./LoadingScreen";
 import ProfileMenu from "./ProfileMenu";
+import { getProfile } from "../apis/authApi";
 
 function ChatSystem({ mode, onStartExam, onBack }) {
     const navigate = useNavigate();
@@ -17,11 +18,62 @@ function ChatSystem({ mode, onStartExam, onBack }) {
     const [redirectInfo, setRedirectInfo] = useState(null);
     const loggedUser = JSON.parse(localStorage.getItem("loggedUser") || "{}");
     const [showProfileMenu, setShowProfileMenu] = useState(false);
+    const examOptionsByClass = {
+        "10th": [
+            "Polytechnic (Diploma Engineering)",
+            "ITI (Industrial Training Institute)",
+            "State Board Intermediate (MPC / BiPC / Commerce / Arts)",
+            "NDA (after completing 12th)"
+        ],
+        "Intermediate": [
+            "JEE Mains",
+            "JEE Advanced",
+            "NEET",
+            "EAMCET",
+            "CUET",
+            "NDA",
+            "CLAT"
+        ],
+        "Graduation": [
+            "UPSC (Civil Services)",
+            "SSC CGL",
+            "Bank Exams (IBPS, SBI PO/Clerk)",
+            "GATE",
+            "CAT (MBA)",
+            "GRE (Abroad Studies)",
+            "State PSC"
+        ],
+        "Post Graduation": [
+            "UPSC",
+            "NET / JRF",
+            "PhD Entrance Exams",
+            "Senior Government Jobs",
+            "Research Positions"
+        ]
+    };
 
     const handleLogout = () => {
-        localStorage.removeItem("loggedUser");
-        navigate("/login");
+    localStorage.removeItem("token");
+    localStorage.removeItem("loggedUser");
+    navigate("/login");
+};
+
+    useEffect(() => {
+    const validateUser = async () => {
+        try {
+            const user = await getProfile();
+
+            localStorage.setItem("loggedUser", JSON.stringify(user));
+
+        } catch (err) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("loggedUser");
+            navigate("/login");
+        }
     };
+
+    validateUser();
+}, [navigate]);
 
 
     useEffect(() => {
@@ -29,7 +81,7 @@ function ChatSystem({ mode, onStartExam, onBack }) {
             {
                 type: "bot",
                 content:
-                    "Hello! I'm Artha, your AI mentor.\n\n1️⃣ Exam preparation\n2️⃣ Mock tests\n3️⃣ Career guidance\n4️⃣ Call assistance\n\nWhat would you like help with today?",
+                    "Hello!👋 I'm Artha, your AI mentor.\n\n What are you looking for today?\n\n1️⃣ Writing Career Readiness Test\n2️⃣ Writing Mock tests\n3️⃣ Call for Career guidance\n4️⃣ Call for Wellness Support",
             },
         ]);
     }, []);
@@ -48,7 +100,10 @@ function ChatSystem({ mode, onStartExam, onBack }) {
     }, [isLoading, redirectInfo, navigate]);
 
     const askNextQuestion = (option, currentData) => {
-        const loggedUser = JSON.parse(localStorage.getItem("loggedUser") || "{}");
+        const token = localStorage.getItem("token");
+const loggedUser = token
+    ? JSON.parse(localStorage.getItem("loggedUser") || "{}")
+    : null;
 
         const enrichedData = {
             ...currentData,
@@ -76,14 +131,23 @@ function ChatSystem({ mode, onStartExam, onBack }) {
 
         if (option === "1") {
             if (!enrichedData.classGrade) {
-                botMessage("Enter your Class (10th / Intermediate / Graduation / Post Graduation)");
+                botMessage(
+                    "Select your Current Class:\n\n1️⃣ 10th\n2️⃣ Intermediate\n3️⃣ Graduation\n4️⃣ Post Graduation\n\nEnter only option number (1-4)"
+                );
                 setStep("classGrade");
             } else if (!enrichedData.exam) {
-                botMessage("Enter Target Exam (JEE Mains / NEET / EAMCET / Government Exams / Private Exams)");
+
+                const exams = examOptionsByClass[enrichedData.classGrade] || [];
+
+                const examMessage = exams
+                    .map((exam, index) => `${index + 1}️⃣ ${exam}`)
+                    .join("\n");
+
+                botMessage(
+                    `Select Target Exam:\n\n${examMessage}\n\nEnter only option number`
+                );
+
                 setStep("exam");
-            } else if (!enrichedData.language) {
-                botMessage("Preferred Language? (English / Telugu / Hindi)");
-                setStep("language");
             } else {
                 finishForm(option, enrichedData);
             }
@@ -91,14 +155,23 @@ function ChatSystem({ mode, onStartExam, onBack }) {
 
         if (option === "2") {
             if (!enrichedData.classGrade) {
-                botMessage("Enter your Class (10th / Intermediate / Graduation / Post Graduation)");
+                botMessage(
+                    "Select your Current Class:\n\n1️⃣ 10th\n2️⃣ Intermediate\n3️⃣ Graduation\n4️⃣ Post Graduation\n\nEnter only option number (1-4)"
+                );
                 setStep("classGrade");
             } else if (!enrichedData.exam) {
-                botMessage("Which exam do you want mock tests for? (JEE Mains / NEET / EAMCET / Government Exams)");
+
+                const exams = examOptionsByClass[enrichedData.classGrade] || [];
+
+                const examMessage = exams
+                    .map((exam, index) => `${index + 1}️⃣ ${exam}`)
+                    .join("\n");
+
+                botMessage(
+                    `Select Target Exam:\n\n${examMessage}\n\nEnter only option number`
+                );
+
                 setStep("exam");
-            } else if (!enrichedData.language) {
-                botMessage("Preferred Language? (English / Telugu / Hindi)");
-                setStep("language");
             } else {
                 finishForm(option, enrichedData);
             }
@@ -106,18 +179,36 @@ function ChatSystem({ mode, onStartExam, onBack }) {
 
         if (option === "3") {
             if (!enrichedData.degree) {
-                botMessage("Select your Degree (B.Tech / Degree / Diploma)");
+                botMessage(
+                    "Select your Degree:\n\n1️⃣ B.Tech\n2️⃣ Degree\n3️⃣ Diploma\n\nEnter only option number (1-3)"
+                );
                 setStep("degree");
             } else if (!enrichedData.stream) {
                 const streams = streamOptions[enrichedData.degree] || [];
-                botMessage(`Available Streams:\n${streams.join("\n")}`);
+
+                const streamMessage = streams
+                    .map((stream, index) => `${index + 1}️⃣ ${stream}`)
+                    .join("\n");
+
+                botMessage(
+                    `Select your Stream:\n\n${streamMessage}\n\nEnter only option number`
+                );
                 setStep("stream");
             } else if (!enrichedData.interest) {
                 const interests = interestOptions[enrichedData.stream] || [];
-                botMessage(`Available Interests:\n${interests.join("\n")}`);
+
+                const interestMessage = interests
+                    .map((interest, index) => `${index + 1}️⃣ ${interest}`)
+                    .join("\n");
+
+                botMessage(
+                    `Select your Interest:\n\n${interestMessage}\n\nEnter only option number`
+                );
                 setStep("interest");
             } else if (!enrichedData.time) {
-                botMessage("Preferred Time? (Morning / Afternoon / Evening)");
+                botMessage(
+                    "Select Preferred Time:\n\n1️⃣ Morning (9AM - 12PM)\n2️⃣ Afternoon (12PM - 4PM)\n3️⃣ Evening (4PM - 8PM)\n\nEnter only option number (1-3)"
+                );
                 setStep("time");
             } else if (!enrichedData.purpose) {
                 botMessage("What would you like to discuss?");
@@ -129,18 +220,36 @@ function ChatSystem({ mode, onStartExam, onBack }) {
 
         if (option === "4") {
             if (!enrichedData.degree) {
-                botMessage("Select your Degree (B.Tech / Degree / Diploma)");
+                botMessage(
+                    "Select your Degree:\n\n1️⃣ B.Tech\n2️⃣ Degree\n3️⃣ Diploma\n\nEnter only option number (1-3)"
+                );
                 setStep("degree");
             } else if (!enrichedData.stream) {
                 const streams = streamOptions[enrichedData.degree] || [];
-                botMessage(`Available Streams:\n${streams.join("\n")}`);
+
+                const streamMessage = streams
+                    .map((stream, index) => `${index + 1}️⃣ ${stream}`)
+                    .join("\n");
+
+                botMessage(
+                    `Select your Stream:\n\n${streamMessage}\n\nEnter only option number`
+                );
                 setStep("stream");
             } else if (!enrichedData.interest) {
                 const interests = interestOptions[enrichedData.stream] || [];
-                botMessage(`Available Interests:\n${interests.join("\n")}`);
+
+                const interestMessage = interests
+                    .map((interest, index) => `${index + 1}️⃣ ${interest}`)
+                    .join("\n");
+
+                botMessage(
+                    `Select your Interest:\n\n${interestMessage}\n\nEnter only option number`
+                );
                 setStep("interest");
             } else if (!enrichedData.time) {
-                botMessage("Preferred Time? (Morning / Afternoon / Evening)");
+                botMessage(
+                    "Select Preferred Time:\n\n1️⃣ Morning (9AM - 12PM)\n2️⃣ Afternoon (12PM - 4PM)\n3️⃣ Evening (4PM - 8PM)\n\nEnter only option number (1-3)"
+                );
                 setStep("time");
             } else if (!enrichedData.purpose) {
                 botMessage("What would you like to discuss?");
@@ -202,95 +311,135 @@ function ChatSystem({ mode, onStartExam, onBack }) {
                 });
             } else {
                 botMessage("Please enter only 1, 2, 3 or 4.");
+                setInputValue("");
+                return;
             }
         } else {
             let value = userInput;
 
             if (step === "exam") {
-                const exams = {
-                    jee: "JEE Mains",
-                    "jee mains": "JEE Mains",
-                    neet: "NEET",
-                    eamcet: "EAMCET",
-                    "government exams": "Government Exams",
-                    "private exams": "Private Exams",
-                };
-                value = exams[userInput.toLowerCase()] || userInput;
+
+                const exams = examOptionsByClass[chatFormData.classGrade] || [];
+                const selectedIndex = parseInt(userInput) - 1;
+
+                if (selectedIndex < 0 || selectedIndex >= exams.length) {
+                    botMessage("❌ Please enter a valid option number");
+                    setInputValue("");
+                    return;
+                }
+
+                value = exams[selectedIndex];
             }
 
             if (step === "language") {
-                const languages = {
-                    english: "English",
-                    telugu: "Telugu",
-                    hindi: "Hindi",
+                const languageOptions = {
+                    "1": "English",
+                    "2": "Telugu",
+                    "3": "Hindi"
                 };
-                value = languages[userInput.toLowerCase()] || userInput;
+
+                if (!languageOptions[userInput]) {
+                    botMessage("❌ Please enter a valid option (1-3)");
+                    setInputValue("");
+                    return;
+                }
+
+                value = languageOptions[userInput];
             }
 
             if (step === "classGrade") {
-                const classes = {
-                    "10th": "10th",
-                    intermediate: "Intermediate",
-                    graduation: "Graduation",
-                    "post graduation": "Post Graduation",
+                const classOptions = {
+                    "1": "10th",
+                    "2": "Intermediate",
+                    "3": "Graduation",
+                    "4": "Post Graduation"
                 };
-                value = classes[userInput.toLowerCase()] || userInput;
+
+                if (!classOptions[userInput]) {
+                    botMessage("❌ Please enter a valid option (1-4)");
+                    setInputValue("");
+                    return;
+                }
+
+                value = classOptions[userInput];
             }
 
             if (step === "degree") {
-                const degrees = {
-                    "b.tech": "B.Tech",
-                    "btech": "B.Tech",
-                    "degree": "Degree",
-                    "diploma": "Diploma"
+                const degreeOptions = {
+                    "1": "B.Tech",
+                    "2": "Degree",
+                    "3": "Diploma"
                 };
-                value = degrees[userInput.toLowerCase()] || userInput;
+
+                if (!degreeOptions[userInput]) {
+                    botMessage("❌ Please enter a valid option (1-3)");
+                    setInputValue("");
+                    return;
+                }
+
+                value = degreeOptions[userInput];
             }
 
             if (step === "stream") {
-                const streamMap = {
-                    cse: "CSE",
-                    ece: "ECE",
-                    eee: "EEE",
-                    mechanical: "Mechanical",
-                    civil: "Civil",
-                    bsc: "BSc",
-                    bcom: "BCom",
-                    ba: "BA",
-                    bba: "BBA",
-                    "polytechnic cse": "Polytechnic CSE",
-                    "polytechnic ece": "Polytechnic ECE"
+                const streamOptions = {
+                    "B.Tech": ["CSE", "ECE", "EEE", "Mechanical", "Civil"],
+                    "Degree": ["BSc", "BCom", "BA", "BBA"],
+                    "Diploma": ["Polytechnic CSE", "Polytechnic ECE", "Mechanical"],
                 };
-                value = streamMap[userInput.toLowerCase()] || userInput;
+
+                const streams = streamOptions[chatFormData.degree] || [];
+
+                const selectedIndex = parseInt(userInput) - 1;
+
+                if (selectedIndex < 0 || selectedIndex >= streams.length) {
+                    botMessage("❌ Please enter a valid option number");
+                    setInputValue("");
+                    return;
+                }
+
+                value = streams[selectedIndex];
             }
 
             if (step === "interest") {
-                const interestMap = {
-                    "it jobs": "IT Jobs",
-                    "software development": "Software Development",
-                    "cyber security": "Cyber Security",
-                    "core jobs": "Core Jobs",
-                    "govt jobs": "Govt Jobs",
-                    business: "Business",
-                    "higher studies": "Higher Studies",
-                    "bank jobs": "Bank Jobs",
-                    teaching: "Teaching",
-                    mba: "MBA",
-                    "corporate jobs": "Corporate Jobs",
-                    "non-it jobs": "Non-IT Jobs"
+                const interestOptions = {
+                    CSE: ["IT Jobs", "Software Development", "Cyber Security"],
+                    ECE: ["Core Jobs", "IT Jobs", "Govt Jobs"],
+                    EEE: ["Core Jobs", "Govt Jobs"],
+                    Mechanical: ["Core Jobs", "Govt Jobs", "Business"],
+                    Civil: ["Core Jobs", "Govt Jobs"],
+                    BSc: ["IT Jobs", "Non-IT Jobs", "Higher Studies"],
+                    BCom: ["Bank Jobs", "Govt Jobs", "Business"],
+                    BA: ["Govt Jobs", "Teaching"],
+                    BBA: ["Business", "MBA", "Corporate Jobs"],
                 };
-                value = interestMap[userInput.toLowerCase()] || userInput;
-            }
 
+                const interests = interestOptions[chatFormData.stream] || [];
+
+                const selectedIndex = parseInt(userInput) - 1;
+
+                if (selectedIndex < 0 || selectedIndex >= interests.length) {
+                    botMessage("❌ Please enter a valid option number");
+                    setInputValue("");
+                    return;
+                }
+
+                value = interests[selectedIndex];
+            }
             if (step === "time") {
-                const times = {
-                    morning: "Morning (9AM - 12PM)",
-                    afternoon: "Afternoon (12PM - 4PM)",
-                    evening: "Evening (4PM - 8PM)",
+                const timeOptions = {
+                    "1": "Morning (9AM - 12PM)",
+                    "2": "Afternoon (12PM - 4PM)",
+                    "3": "Evening (4PM - 8PM)"
                 };
-                value = times[userInput.toLowerCase()] || userInput;
-            }
 
+                if (!timeOptions[userInput]) {
+                    botMessage("❌ Please enter a valid option (1-3)");
+                    setInputValue("");
+                    return;
+                }
+
+                value = timeOptions[userInput];
+            }
             if (step === "fullName") {
                 value = userInput
                     .toLowerCase()

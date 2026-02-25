@@ -1,10 +1,5 @@
-// callRequestApi.js
-
 const apiUrl = "http://localhost:4200/callrequests";
 
-/* ===============================
-   Fetch All Call Requests
-================================ */
 export const fetchCallRequests = async () => {
   try {
     const response = await fetch(apiUrl, {
@@ -26,9 +21,6 @@ export const fetchCallRequests = async () => {
   }
 };
 
-/* ===============================
-   Create New Call Request
-================================ */
 export const createCallRequest = async (requestData) => {
   try {
     const newRequest = {
@@ -37,7 +29,7 @@ export const createCallRequest = async (requestData) => {
       phone: requestData.phone,
       time: requestData.time,
       purpose: requestData.purpose,
-      status: "pending", // default status
+      status: "pending", 
       createdDate: new Date().toLocaleDateString("en-GB"),
     };
 
@@ -60,9 +52,6 @@ export const createCallRequest = async (requestData) => {
   }
 };
 
-/* ===============================
-   Update Call Request Status
-================================ */
 export const updateCallRequestStatus = async (requestId, newStatus) => {
   try {
     const response = await fetch(`${apiUrl}/${requestId}`, {
@@ -84,9 +73,7 @@ export const updateCallRequestStatus = async (requestId, newStatus) => {
   }
 };
 
-/* ===============================
-   Delete Call Request
-================================ */
+
 export const deleteCallRequest = async (requestId) => {
   try {
     const response = await fetch(`${apiUrl}/${requestId}`, {

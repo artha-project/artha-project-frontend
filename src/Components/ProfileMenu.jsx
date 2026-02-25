@@ -11,16 +11,17 @@ function ProfileMenu({ variant = "dark" }) {
     const loggedUser = JSON.parse(localStorage.getItem("loggedUser") || "{}");
 
     const handleLogout = async () => {
-        const loggedUser = JSON.parse(localStorage.getItem("loggedUser") || "{}");
+    const loggedUser = JSON.parse(localStorage.getItem("loggedUser") || "{}");
 
-        if (loggedUser?.id) {
-            await logoutUser(loggedUser.id);
-        }
+    if (loggedUser?.id) {
+        await logoutUser(loggedUser.id);
+    }
 
-        navigate("/login");
-    };
+    localStorage.removeItem("token");       
+    localStorage.removeItem("loggedUser");  
+    navigate("/login");
+};
 
-    // Dynamic styles based on background
     const circleStyle =
         variant === "dark"
             ? "w-10 h-10 bg-white text-brandColorThree rounded-full flex items-center justify-center font-bold"
@@ -36,11 +37,11 @@ function ProfileMenu({ variant = "dark" }) {
                 className="flex items-center gap-3 cursor-pointer"
             >
                 <div className={circleStyle}>
-                    {loggedUser?.fullName?.charAt(0)?.toUpperCase() || "U"}
+                    {loggedUser?.name?.charAt(0)?.toUpperCase() || "U"}
                 </div>
 
                 <p className={`${textStyle} hidden sm:block`}>
-                    {loggedUser?.fullName || "User"}
+                    {loggedUser?.name || "User"}
                 </p>
             </div>
 

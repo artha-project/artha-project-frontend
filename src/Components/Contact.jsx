@@ -4,8 +4,6 @@ export default function Contact() {
   return (
     <div className="min-h-screen bg-violet-100 flex items-center justify-center px-6 py-12">
       <div className="max-w-6xl w-full grid md:grid-cols-2 gap-10">
-
-        {/* Left Side - Company Info */}
         <div className="text-black flex flex-col justify-center space-y-6">
           <h2 className="text-4xl font-bold">Get in Touch</h2>
           <p className="text-lg text-gray-600">
@@ -31,8 +29,6 @@ export default function Contact() {
             </div>
           </div>
         </div>
-
-        {/* Right Side - Contact Form */}
         <div className="bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
           <form className="space-y-5">
             <div>

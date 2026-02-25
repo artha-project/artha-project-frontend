@@ -1,144 +1,100 @@
-import React, { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { updateUserStats } from "../apis/userApi";
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import ProfileMenu from "./ProfileMenu";
 import ExamHall from "../assets/ExamHall.jpg";
 import BackButton from "./BackButton";
 
 function Form1() {
   const navigate = useNavigate();
-  const location = useLocation();
-  const prefilledData = location.state?.formData || {};
-
   const loggedUser = JSON.parse(localStorage.getItem("loggedUser") || "{}");
-  const [showProfileMenu, setShowProfileMenu] = useState(false);
-
-  const handleLogout = () => {
-    localStorage.removeItem("loggedUser");
-    navigate("/login");
-  };
 
   const [formData, setFormData] = useState({
-    fullName: loggedUser.fullName || prefilledData.fullName || "",
-    mobile: loggedUser.mobile || prefilledData.mobile || prefilledData.phone || "",
-    classGrade: prefilledData.classGrade || "",
-    exam: prefilledData.exam || "",
-    language: prefilledData.language || "English",
+    name: loggedUser.name || "",    
+    phone: loggedUser.phone || "",  
+    currentStatus: "",              
+    exam: "",                        
+    preferredLanguage: "English",    
   });
 
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-
-    if (name === "mobile") {
+    if (name === "phone") {
       const numericValue = value.replace(/\D/g, "");
-      if (numericValue.length <= 10) {
-        setFormData({ ...formData, mobile: numericValue });
-      }
+      if (numericValue.length <= 10) setFormData({ ...formData, phone: numericValue });
       return;
     }
-
     setFormData({ ...formData, [name]: value });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
 
-    const trimmedName = formData.fullName.trim();
-
-    if (!trimmedName || !formData.classGrade || !formData.exam) {
+    if (!formData.name || !formData.phone || !formData.currentStatus || !formData.exam) {
       alert("Please fill all required fields");
       return;
     }
 
-    if (formData.mobile.length !== 10) {
+    if (formData.phone.length !== 10) {
       alert("Mobile number must be exactly 10 digits");
       return;
     }
 
-    try {
-      setLoading(true);
+    setLoading(true);
+    localStorage.setItem("formData", JSON.stringify(formData));
+    navigate("/instructions", {
+      state: { formData }, 
+    });
+    setLoading(false);
+  };
 
-      const updatedUser = await updateUserStats(loggedUser.id, {
-        fullName: trimmedName,
-        mobile: formData.mobile,
-        classGrade: formData.classGrade,
-        exam: formData.exam,
-        language: formData.language,
-        averageScore: 0,
-        attempts: 0,
-      });
-
-      const updatedUserData = { ...loggedUser, ...updatedUser };
-      localStorage.setItem("loggedUser", JSON.stringify(updatedUserData));
-
-      navigate("/instructions", {
-        state: updatedUserData
-      });
-
-    } catch (error) {
-      console.error("Error updating user:", error);
-      alert("Error saving user. Make sure JSON Server is running.");
-    } finally {
-      setLoading(false);
-    }
+  const examOptionsByClass = {
+    "10th": ["Polytechnic", "ITI", "State Board Intermediate", "NDA", "Government_Exams 1"],
+    "Intermediate": ["JEE Mains", "JEE Advanced", "NEET", "EAMCET", "CUET", "NDA", "CLAT", "Government_Exams 1"],
+    "Graduation": ["UPSC", "SSC CGL", "Bank Exams", "GATE", "CAT", "GRE", "State PSC", "Government_Exams 1"],
+    "Post Graduation": ["UPSC", "NET / JRF", "PhD Entrance Exams", "Senior Govt Jobs", "Research Positions", "Government_Exams 1"],
   };
 
   return (
     <div className="relative min-h-screen overflow-hidden">
-
-      {/* 🔥 Background Image */}
       <div
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${ExamHall})` }}
-      ></div>
-
-      {/* 🔥 Blue Overlay */}
-      <div className="absolute inset-0 bg-brandColorOne/80 backdrop-blur-[2px]"></div>
-
-      {/* 🔥 Top Header (Back + Profile) */}
+      />
+      <div className="absolute inset-0 bg-brandColorOne/80 backdrop-blur-[2px]" />
       <div className="relative z-30 flex items-center justify-between px-6 py-4 border-b border-white/20 bg-white/10 backdrop-blur-md">
         <BackButton />
         <ProfileMenu variant="light" />
       </div>
 
-      {/* 🔥 FORM CARD */}
       <div className="relative z-20 flex justify-center px-4 py-12">
         <div className="w-full max-w-lg bg-white/95 backdrop-blur-md rounded-2xl border border-white/30 p-8 mt-10 mb-20 shadow-xl shadow-black/50">
-
           <h1 className="text-3xl font-bold text-center text-gray-800">
             Complete Your Profile
           </h1>
-
           <p className="text-center text-gray-500 mt-2 mb-8">
             Tell us about yourself to personalize your experience
           </p>
 
           <form className="space-y-6" onSubmit={handleSubmit}>
-
             <div>
-              <label className="text-gray-700 text-sm mb-2 block">
-                Full Name *
-              </label>
+              <label className="text-gray-700 text-sm mb-2 block">Full Name *</label>
               <input
-                name="fullName"
-                value={formData.fullName}
+                name="name"
+                value={formData.name}
                 onChange={handleChange}
                 type="text"
                 placeholder="Enter your name"
                 className="w-full bg-white text-gray-800 px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-1 focus:border-brandColorThree transition"
               />
-              <p className="text-xs text-gray-500 mt-1">Name from registration</p>
+              <p className="text-xs text-gray-500 mt-1">Auto-filled from registration</p>
             </div>
-
             <div>
-              <label className="text-gray-700 text-sm mb-2 block">
-                Mobile Number *
-              </label>
+              <label className="text-gray-700 text-sm mb-2 block">Mobile Number *</label>
               <input
-                name="mobile"
-                value={formData.mobile}
+                name="phone"
+                value={formData.phone}
                 onChange={handleChange}
                 type="tel"
                 inputMode="numeric"
@@ -146,53 +102,45 @@ function Form1() {
                 placeholder="Enter 10 digit mobile number"
                 className="w-full bg-white text-gray-800 px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-1 focus:border-brandColorThree transition"
               />
-              <p className="text-xs text-gray-500 mt-1">Mobile from registration</p>
+              <p className="text-xs text-gray-500 mt-1">Auto-filled from registration</p>
             </div>
-
             <div>
-              <label className="text-gray-700 text-sm mb-2 block">
-                Current Class / Grade *
-              </label>
+              <label className="text-gray-700 text-sm mb-2 block">Current Class / Grade *</label>
               <select
-                name="classGrade"
-                value={formData.classGrade}
+                name="currentStatus"
+                value={formData.currentStatus}
                 onChange={handleChange}
                 className="w-full bg-white text-gray-800 px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-1 focus:border-brandColorThree transition"
               >
                 <option value="">Select class</option>
-                <option value="10th">10th</option>
-                <option value="Intermediate">Intermediate</option>
-                <option value="Graduation">Graduation</option>
-                <option value="Post Graduation">Post Graduation</option>
+                {Object.keys(examOptionsByClass).map((cls) => (
+                  <option key={cls} value={cls}>
+                    {cls}
+                  </option>
+                ))}
               </select>
             </div>
-
             <div>
-              <label className="text-gray-700 text-sm mb-2 block">
-                Target Exam *
-              </label>
+              <label className="text-gray-700 text-sm mb-2 block">Target Exam *</label>
               <select
                 name="exam"
                 value={formData.exam}
                 onChange={handleChange}
-                className="w-full bg-white text-gray-800 px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-1 focus:border-brandColorThree transition"
+                className="w-full bg-white text-gray-800 px-4 py-3 rounded-lg border border-gray-300"
               >
                 <option value="">Select exam</option>
-                <option value="JEE Mains">JEE Mains</option>
-                <option value="NEET">NEET</option>
-                <option value="EAMCET">EAMCET</option>
-                <option value="Government Exams">Government Exams</option>
-                <option value="Private Exams">Private Exams</option>
+                {(examOptionsByClass[formData.currentStatus] || []).map((exam, idx) => (
+                  <option key={idx} value={exam}>
+                    {exam}
+                  </option>
+                ))}
               </select>
             </div>
-
             <div>
-              <label className="text-gray-700 text-sm mb-2 block">
-                Preferred Language
-              </label>
+              <label className="text-gray-700 text-sm mb-2 block">Preferred Language</label>
               <select
-                name="language"
-                value={formData.language}
+                name="preferredLanguage"
+                value={formData.preferredLanguage}
                 onChange={handleChange}
                 className="w-full bg-white text-gray-800 px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-1 focus:border-brandColorThree transition"
               >
@@ -201,18 +149,15 @@ function Form1() {
                 <option value="Hindi">Hindi</option>
               </select>
             </div>
-
             <button
               type="submit"
               disabled={loading}
-              className={`w-full py-3 rounded-lg font-semibold text-white transition-all cursor-pointer ${loading
-                  ? "bg-gray-400 cursor-not-allowed"
-                  : "bg-brandColorThree hover:bg-brandColorFour"
-                }`}
+              className={`w-full py-3 rounded-lg font-semibold text-white transition-all cursor-pointer ${
+                loading ? "bg-gray-400 cursor-not-allowed" : "bg-brandColorThree hover:bg-brandColorFour"
+              }`}
             >
               {loading ? "Saving..." : "Submit →"}
             </button>
-
           </form>
         </div>
       </div>
